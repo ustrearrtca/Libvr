@@ -1,0 +1,27 @@
+name: Build libvrmenu.so
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Telecharger ImGui
+        run: git clone --depth 1 --branch v1.91.5 https://github.com/ocornut/imgui.git imgui
+
+      - name: Compiler (arm64-v8a)
+        run: |
+          cmake -B build \
+            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-29 \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libvrmenu
+          path: build/libvrmenu.so
